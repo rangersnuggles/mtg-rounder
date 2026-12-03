@@ -6,6 +6,19 @@ on:
   workflow_dispatch:          # allow manual trigger from GitHub Actions UI
 
 jobs:
+  # GitHub disables scheduled workflows after 60 days without repo activity.
+  # Re-enabling via the API on each run resets that timer. Separate job so it
+  # still runs if the sync itself fails.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep scheduled workflow enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/sync-skus.yml/enable"
+
   sync:
     runs-on: ubuntu-latest
     steps:
