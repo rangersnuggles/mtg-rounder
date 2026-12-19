@@ -274,7 +274,7 @@
     <h3>Rounding Rules</h3>
     <div class="tool-row tier-min">
       <label for="floor-input">Minimum price $</label>
-      <input type="text" inputmode="decimal" id="floor-input" class="field money" value="0.50" oninput="onFloorChange()" />
+      <input type="text" inputmode="decimal" id="floor-input" class="field money" value="0.65" oninput="onFloorChange()" />
       <span class="tier-example">no card is listed below this</span>
     </div>
     <div id="tier-rows"></div>
@@ -357,10 +357,10 @@ function onFloorChange() {
 // mode 'multiple' (default): up to the next multiple of `step`
 // mode 'add': up to the next whole dollar, then add `step`
 const DEFAULT_TIERS = [
-  { from: 0,  step: 0.25 },
+  { from: 0,  step: 0.65 },
   { from: 1,  step: 1 },
-  { from: 10, step: 5 },
-  { from: 50, step: 10 },
+  { from: 10, step: 1, mode: 'add' },
+  { from: 20, step: 5 },
 ];
 let tiers = loadTiers();
 

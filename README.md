@@ -8,7 +8,7 @@ My Previous workflow:
 Current Workflow:
 Load manabox file into the new app (https://mtg-rounder.pages.dev), it converts, rounds, AND gets current market price, defaulting to highest cost basis for rounding :)
 
-- **Rounding rules**: set a different round-up amount per price range (default: $0.25 under $1, $1 from $1, $5 from $10, $10 from $50). Each range rounds up to a multiple, or up to a whole dollar plus a set amount. Saved in your browser.
+- **Rounding rules**: set a different round-up amount per price range (default: $0.65 under $1, next $1 from $1, whole dollar plus $1 from $10, next $5 from $20, with a $0.65 minimum). Each range rounds up to a multiple, or up to a whole dollar plus a set amount. Saved in your browser.
 - **Pulling cards**: filter by name, set, rarity, finish, or value, then pull everything that matches or adjust row by row. Hover over a card name to see the card. Pulled copies are left out of the sell CSV and go in a separate pull list.
 
 
