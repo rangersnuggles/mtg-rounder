@@ -31,41 +31,23 @@
       padding: 2rem 1rem;
     }
 
-    .container { max-width: 920px; margin: 0 auto; }
+    .container { max-width: 1040px; margin: 0 auto; }
 
     /* Header */
     .header { text-align: center; margin-bottom: 2rem; }
     .header h1 { font-size: 1.75rem; font-weight: 700; font-family: 'Rubik Mono One', monospace; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
     .header p { color: var(--subtle); margin-top: .4rem; font-size: .9rem; }
 
-    /* Settings row */
-    .settings-row {
-      display: flex; align-items: center; gap: .75rem;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: .85rem 1.1rem; margin-bottom: 1rem;
-    }
-    .settings-row label { font-size: .875rem; color: var(--subtle); white-space: nowrap; }
-    .settings-row .input-wrap { display: flex; align-items: center; gap: .4rem; }
-    .settings-row .prefix { color: var(--subtle); font-size: .95rem; }
-    .floor-input {
-      width: 72px; padding: .4rem .6rem;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
-      color: var(--text); font-size: .95rem; text-align: center;
-      transition: border-color .2s;
-    }
-    .floor-input:focus { outline: none; border-color: var(--accent); }
-    .floor-input.invalid { border-color: var(--red); }
-    .settings-hint { font-size: .78rem; color: var(--muted); margin-left: auto; }
-    @media (max-width: 560px) {
-      .settings-row { flex-wrap: wrap; }
-      .settings-hint { margin-left: 0; flex-basis: 100%; order: 3; }
-    }
+    /* Setup: rounding rules beside the upload zone */
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 900px) { .setup-grid { grid-template-columns: minmax(0, 1fr); } }
 
     /* Upload zone */
     .upload-zone {
       border: 2px dashed var(--border); border-radius: 12px; padding: 2.5rem 1.5rem;
       text-align: center; cursor: pointer; transition: all .2s;
       background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .upload-zone:hover, .upload-zone.drag-over { border-color: var(--accent); }
     .upload-zone svg { width: 40px; height: 40px; color: var(--muted); margin-bottom: .75rem; }
@@ -127,9 +109,7 @@
     .dist-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width .4s; }
     .dist-count { width: 40px; text-align: right; color: var(--text); font-weight: 500; }
 
-    /* Preview table */
-    .preview-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: .75rem; overflow-x: auto; }
-    .preview-card h3 { font-size: .8rem; color: var(--subtle); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 1rem; }
+    /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: .83rem; }
     th { color: var(--subtle); font-weight: 500; text-align: left; padding: .4rem .75rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
     td { padding: .5rem .75rem; border-bottom: 1px solid #1e293b; }
@@ -144,22 +124,26 @@
     .badge-higher { font-size: .7rem; color: #fde68a; background: #78350f; border-radius: 3px; padding: 1px 5px; }
     .no-live { color: var(--muted); font-style: italic; }
 
-    /* View all / full table */
-    .view-all-link {
-      display: inline-block; margin-top: .85rem;
-      font-size: .82rem; color: var(--accent); cursor: pointer;
-      background: none; border: none; padding: 0; text-decoration: underline;
-      text-underline-offset: 2px;
+    /* Card table */
+    .cards-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: .75rem; }
+    .cards-card h3 { font-size: .8rem; color: var(--subtle); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .85rem; }
+    .table-scroll { max-height: 620px; overflow: auto; margin-top: .85rem; }
+    .table-scroll th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+    .table-scroll th, .table-scroll td { padding-left: .5rem; padding-right: .5rem; }
+    .table-scroll tbody tr:hover td { background: #26344a; }
+    .card-name { cursor: help; }
+    .table-scroll tr.row-noprice td { background: #3f1215; }
+    .table-scroll tr.row-noprice:hover td { background: #551a1e; }
+    .table-scroll tr.row-noprice td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+    .badge-noprice { font-size: .7rem; font-weight: 700; color: #fff; background: #dc2626; border-radius: 3px; padding: 1px 5px; }
+    .row-noprice .price-rounded { color: #fca5a5; }
+    .noprice-warning {
+      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .75rem 0; padding: .7rem 1rem;
+      background: #3f1215; border: 1px solid var(--red); border-radius: 8px; color: #fca5a5; font-size: .85rem;
     }
-    .view-all-link:hover { color: var(--accent2); }
-    .full-table-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 1.25rem; margin-top: .75rem; overflow-x: auto;
-      max-height: 520px; overflow-y: auto;
-    }
-    .full-table-card h3 { font-size: .8rem; color: var(--subtle); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
-    .collapse-btn { font-size: .75rem; color: var(--subtle); background: none; border: 1px solid var(--border); border-radius: 5px; padding: 2px 8px; cursor: pointer; }
-    .collapse-btn:hover { color: var(--text); }
+    .noprice-warning span { flex: 1; min-width: 220px; }
+    .noprice-warning .tool-btn { color: #fff; border-color: var(--red); }
+    .empty-row { text-align: center; color: var(--muted); padding: 2rem; }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: var(--text); }
     th.sort-active { color: var(--accent); }
@@ -193,27 +177,67 @@
     .rarity-C { color: #fff; background: #4b5563; }   /* gray — common */
 
     /* Pull feature */
-    .row-pulled td { opacity: 0.4; text-decoration: line-through; }
-    .pull-input {
-      width: 48px; padding: .25rem .35rem;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
-      color: var(--text); font-size: .82rem; text-align: center;
+    .row-pulled td:not(:last-child) { opacity: 0.4; text-decoration: line-through; }
+    .field {
+      padding: .35rem .5rem; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: .82rem;
     }
-    .pull-input:focus { outline: none; border-color: var(--accent); }
-    .pull-helpers {
-      display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
-      margin-top: .75rem; padding: .6rem .9rem;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    }
-    .pull-helper-btn {
-      padding: .35rem .85rem; border: 1px solid var(--border); border-radius: 7px;
+    .field:focus { outline: none; border-color: var(--accent); }
+    .field.invalid { border-color: var(--red); }
+    .field.money { width: 76px; }
+    #filter-search { flex: 1; min-width: 180px; }
+    #filter-set { max-width: 210px; }
+    .tool-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .8rem; color: var(--subtle); }
+    .tool-row + .tool-row { margin-top: .6rem; }
+    .tool-btn {
+      padding: .35rem .75rem; border: 1px solid var(--border); border-radius: 6px;
       background: transparent; color: var(--subtle); font-size: .8rem; cursor: pointer; transition: all .2s;
     }
-    .pull-helper-btn:hover { color: var(--text); border-color: var(--muted); }
-    .pull-helper-input {
-      width: 64px; padding: .3rem .5rem;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
-      color: var(--text); font-size: .8rem; text-align: center;
+    .tool-btn:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
+    .tool-btn:disabled { opacity: .4; cursor: default; }
+    .tool-btn.active, .tool-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tool-btn.danger { color: var(--red); border-color: var(--red); }
+    .pull-cell { display: flex; justify-content: flex-end; gap: 3px; }
+    .pull-cell .tool-btn { padding: .2rem .5rem; }
+    .pull-input { width: 40px; padding: .2rem; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+    .pull-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* Rounding tiers */
+    .tiers-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
+    .tiers-card .field.money { width: 54px; }
+    .tier-row { gap: .4rem; }
+    .tier-row .field { font-size: .8rem; }
+    .tier-row .tier-mode { padding-left: .3rem; padding-right: .1rem; }
+    .tier-min { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--border); }
+    .tiers-card h3 { font-size: .875rem; font-weight: 500; margin-bottom: .75rem; }
+    .tier-example { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .tier-error { color: #fca5a5; font-size: .8rem; margin-top: .6rem; }
+
+    /* Card art preview */
+    .art-preview {
+      position: fixed; z-index: 50; width: 260px; aspect-ratio: 488 / 680; pointer-events: none;
+      border-radius: 12px; overflow: hidden; background: var(--border);
+      box-shadow: 0 12px 40px rgba(0,0,0,.6);
+      display: flex; align-items: center; justify-content: center; color: var(--subtle); font-size: .8rem;
+    }
+    .art-preview img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* Foil: a pearly sheen with muted color only where the light catches, plus a soft glare.
+       Overlay keeps black borders and text dark, like a real foil; only the glare lifts them. */
+    .art-preview.foil::before, .art-preview.foil::after { content: ''; position: absolute; inset: 0; z-index: 1; background-repeat: no-repeat; }
+    .art-preview.foil::before {
+      background-image: linear-gradient(115deg, transparent 25%,
+        #e3b9c9 36%, #ecdcb0 43%, #ffffff 50%, #b0ded8 57%, #bfbcea 64%, transparent 75%);
+      background-size: 300% 100%; background-position: 50% 0; mix-blend-mode: overlay; opacity: .85;
+      animation: foil-sweep 5s ease-in-out infinite alternate;
+    }
+    .art-preview.foil::after {
+      background-image: linear-gradient(115deg, transparent 43%, rgba(255,255,255,.28) 50%, transparent 57%);
+      background-size: 300% 100%; background-position: 50% 0; mix-blend-mode: screen;
+      animation: foil-sweep 5s ease-in-out infinite alternate;
+    }
+    @keyframes foil-sweep { from { background-position: 85% 0; } to { background-position: 15% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .art-preview.foil::before, .art-preview.foil::after { animation: none; }
     }
     .pull-summary {
       font-size: .82rem; color: var(--subtle); padding: .45rem .85rem;
@@ -242,17 +266,23 @@
 <div class="container">
   <div class="header">
     <h1>Magic Price Rounder</h1>
-    <p>Convert ManaBox exports to TCGPlayer format &mdash; rounded up to the nearest $0.25</p>
+    <p>Convert ManaBox exports to TCGPlayer format &mdash; with the rounding rules you choose</p>
   </div>
 
-  <div class="settings-row">
-    <label for="floor-input">Minimum Price Floor</label>
-    <div class="input-wrap">
-      <span class="prefix">$</span>
-      <input type="text" id="floor-input" class="floor-input" value="0.50"
-        onchange="onFloorChange()" oninput="onFloorChange()" />
+  <div class="setup-grid">
+  <div class="tiers-card">
+    <h3>Rounding Rules</h3>
+    <div class="tool-row tier-min">
+      <label for="floor-input">Minimum price $</label>
+      <input type="text" inputmode="decimal" id="floor-input" class="field money" value="0.50" oninput="onFloorChange()" />
+      <span class="tier-example">no card is listed below this</span>
     </div>
-    <span class="settings-hint">Cards below this price will be set to this value</span>
+    <div id="tier-rows"></div>
+    <div id="tier-error" class="tier-error hidden"></div>
+    <div class="tool-row" style="margin-top:.8rem">
+      <button class="tool-btn" onclick="addTier()">+ Add range</button>
+      <button class="tool-btn" onclick="resetTiers()">Reset to defaults</button>
+    </div>
   </div>
 
   <div class="upload-zone" id="upload-zone"
@@ -267,6 +297,7 @@
     <p>Converts to TCGPlayer format &amp; rounds prices in one step</p>
     <button class="upload-btn" onclick="event.stopPropagation(); document.getElementById('file-input').click()">Choose File</button>
   </div>
+  </div>
   <input type="file" id="file-input" accept=".csv" onchange="handleFile(event)" />
   <div id="error-box" class="error-box hidden"></div>
   <div id="results"></div>
@@ -278,6 +309,7 @@
     Obviously, double check your work before pushing prices live.
   </footer>
 </div>
+<div id="art-preview" class="art-preview hidden"></div>
 
 <script>
 // ── State ──────────────────────────────────────────────────────────────────
@@ -288,10 +320,23 @@ let tcgplayerSkus = {};     // { "scryfallId:foil"|"scryfallId:normal": skuId }
 let fetchDone     = false;
 let basisMode     = 'higher'; // 'purchase' | 'live' | 'higher'
 let isFetching    = false;
-let fullTableVisible = false;
 let sortCol       = 'name';
 let sortDir       = 'asc';
 let pulledQtys    = {};     // { rowIndex: pulledQuantity }
+let undoPulls     = null;   // pulledQtys before the last bulk action
+let pullSort      = 'name'; // pull list order: 'name' | 'set' | 'value' | 'file'
+let pullCopies    = 'all';  // bulk pull: 'all' or max copies per row
+
+const emptyFilters = () => ({ search: '', rarities: [], foil: '', set: '', min: '', max: '', status: '' });
+let filters = emptyFilters();
+
+// Saved settings are a convenience; the tool works without storage
+function loadSetting(key) {
+  try { return JSON.parse(localStorage.getItem('mtg-rounder:' + key)); } catch (_) { return null; }
+}
+function saveSetting(key, value) {
+  try { localStorage.setItem('mtg-rounder:' + key, JSON.stringify(value)); } catch (_) {}
+}
 
 // ── Floor ──────────────────────────────────────────────────────────────────
 function getFloor() {
@@ -302,13 +347,123 @@ function onFloorChange() {
   const input = document.getElementById('floor-input');
   const floor = getFloor();
   input.classList.toggle('invalid', floor === null);
+  if (floor !== null) { saveSetting('floor', floor); updateTierExamples(); }
   if (floor !== null && currentRows) renderResults();
 }
 
 // ── Rounding & basis ───────────────────────────────────────────────────────
+// Each tier applies from its `from` price until the next tier starts. Rounding never
+// goes past that start, so a $0.70 card can't end up priced above a $1.00 card.
+// mode 'multiple' (default): up to the next multiple of `step`
+// mode 'add': up to the next whole dollar, then add `step`
+const DEFAULT_TIERS = [
+  { from: 0,  step: 0.25 },
+  { from: 1,  step: 1 },
+  { from: 10, step: 5 },
+  { from: 50, step: 10 },
+];
+let tiers = loadTiers();
+
+function tiersError(list) {
+  if (!Array.isArray(list) || !list.length) return 'Add at least one range.';
+  if (list.some(t => !t || !Number.isFinite(t.from) || t.from < 0)) return 'Each range needs a starting price of $0 or more.';
+  if (list.some(t => !Number.isFinite(t.step) || t.step < (t.mode === 'add' ? 0 : 0.01)))
+    return 'Multiples must be at least $0.01, and added amounts $0 or more.';
+  if (new Set(list.map(t => toCents(t.from))).size !== list.length) return 'Two ranges start at the same price.';
+  if (!list.some(t => t.from === 0)) return 'One range must start at $0.';
+  return '';
+}
+function loadTiers() {
+  const saved = loadSetting('tiers');
+  return tiersError(saved) ? DEFAULT_TIERS.map(t => ({ ...t })) : saved;
+}
+
+// Work in whole cents so prices already on a step are not bumped by float error
+function toCents(n) { return Math.round(n * 100); }
 function roundUp(price, floor) {
   if (price < floor) return floor;
-  return Math.ceil(price * 4) / 4;
+  const cents = toCents(price);
+  const i     = Math.max(0, tiers.findLastIndex(t => toCents(t.from) <= cents));
+  const step  = toCents(tiers[i].step);
+  const limit = tiers[i + 1] ? toCents(tiers[i + 1].from) : Infinity;
+  const up    = tiers[i].mode === 'add'
+    ? Math.ceil(cents / 100) * 100 + step
+    : Math.ceil(cents / step) * step;
+  return Math.max(floor, Math.min(up, limit) / 100);
+}
+
+function tierExample(i) {
+  const { from } = tiers[i];
+  const next   = tiers[i + 1]?.from ?? (from * 2 || 10);
+  const sample = toCents(from + (next - from) * 0.57) / 100;
+  return `${fmt(sample)} → ${fmt(roundUp(sample, getFloor() ?? 0))}`;
+}
+function renderTiers() {
+  document.getElementById('tier-rows').innerHTML = tiers.map((t, i) => `
+    <div class="tool-row tier-row">
+      From $ <input class="field money tier-from" type="text" inputmode="decimal" aria-label="Range start" value="${t.from}"
+        ${i === 0 ? 'disabled' : ''} oninput="onTierInput()" onchange="onTierChange()" />
+      <select class="field tier-mode" aria-label="Rounding method" onchange="onTierMode(this)">${options([['multiple', 'next multiple of $'], ['add', 'whole dollar, + $']], t.mode || 'multiple')}</select>
+      <input class="field money tier-step" type="text" inputmode="decimal" aria-label="Rounding amount" value="${t.step}" oninput="onTierInput()" />
+      <span class="tier-example">${tierExample(i)}</span>
+      ${i === 0 ? '' : `<button class="tool-btn" style="margin-left:auto" aria-label="Remove range" onclick="removeTier(this)">✕</button>`}
+    </div>`).join('');
+  showTierError('');
+}
+function showTierError(msg) {
+  const el = document.getElementById('tier-error');
+  el.textContent = msg ? msg + ' Still using the last valid rules.' : '';
+  el.classList.toggle('hidden', !msg);
+}
+function readTierRows() {
+  const num = el => el.value.trim() === '' ? NaN : Number(el.value);
+  return [...document.querySelectorAll('.tier-row')].map(row => ({
+    from: num(row.querySelector('.tier-from')), step: num(row.querySelector('.tier-step')),
+    mode: row.querySelector('.tier-mode').value,
+  }));
+}
+function applyTiers(list) {
+  const err = tiersError(list);
+  showTierError(err);
+  if (err) return false;
+  tiers = [...list].sort((a, b) => a.from - b.from);
+  saveSetting('tiers', tiers);
+  if (currentRows) renderResults();
+  return true;
+}
+function onTierInput() {
+  if (applyTiers(readTierRows())) updateTierExamples();
+}
+function onTierMode(select) {
+  // A multiple like $5 rarely makes sense as a markup, so start from +$1
+  if (select.value === 'add') select.closest('.tier-row').querySelector('.tier-step').value = 1;
+  onTierInput();
+}
+function updateTierExamples() {
+  const list = readTierRows();
+  if (tiersError(list)) return;
+  document.querySelectorAll('.tier-row').forEach((row, i) => {
+    row.querySelector('.tier-example').textContent = tierExample(tiers.findIndex(t => t.from === list[i].from));
+  });
+}
+// Only redraw when the order changed, so tabbing between fields keeps focus
+function onTierChange() {
+  const list = readTierRows();
+  if (!tiersError(list) && list.some((t, i) => t.from !== tiers[i].from)) renderTiers();
+}
+function addTier() {
+  const last = tiers[tiers.length - 1];
+  if (applyTiers([...tiers, { ...last, from: last.from * 2 || 1 }])) renderTiers();
+}
+function removeTier(btn) {
+  const i = [...document.querySelectorAll('.tier-row')].indexOf(btn.closest('.tier-row'));
+  const list = readTierRows().filter((_, j) => j !== i);
+  if (applyTiers(list)) renderTiers();
+  else btn.closest('.tier-row').remove();
+}
+function resetTiers() {
+  applyTiers(DEFAULT_TIERS.map(t => ({ ...t })));
+  renderTiers();
 }
 function getBasisPrice(purchase, live) {
   if (basisMode === 'purchase' || live === null) return purchase;
@@ -351,6 +506,8 @@ function processCSV(file) {
         livePrices    = {};
         tcgplayerSkus = {};
         pulledQtys    = {};
+        undoPulls     = null;
+        filters       = emptyFilters();
         fetchDone     = false;
         basisMode     = 'higher';
         renderResults();
@@ -374,6 +531,9 @@ function rarityFromManabox(r) {
   return { common: 'C', uncommon: 'U', rare: 'R', mythic: 'M' }[r] || r;
 }
 function isFoilCondition(foil) { return foil === 'foil'; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 function fmt(n) { return n === null ? '—' : '$' + n.toFixed(2); }
 
 // ── Build processed rows (pure, no side effects) ───────────────────────────
@@ -410,9 +570,10 @@ function buildProcessed(floor) {
       'Photo URL': ''
     };
 
-    return { tcgRow, purchase, live, basis, rounded, qty, condition,
+    return { tcgRow, noPrice: !(basis > 0), purchase, live, basis, rounded, qty, condition,
              name: row['Name'] || '—', scryfallId,
              rarity: row['Rarity'] || '',
+             foil: !!row['Foil'] && row['Foil'] !== 'normal',
              setName: row['Set name'] || '',
              setCode: row['Set code'] || '',
              collectorNumber: row['Collector number'] || '',
@@ -437,29 +598,25 @@ function renderResults() {
   const fmtBucket = v => '$' + v.toFixed(2).replace(/\.00$/, '');
   const buckets = [
     { label: fmtBucket(floor),    check: r => r === floor, count: 0 },
-    { label: '$0.75 – $0.99',     check: r => r > floor && r <= 0.99, count: 0 },
+    { label: `${fmt(floor + 0.01)} – $0.99`,     check: r => r > floor && r <= 0.99, count: 0 },
     { label: '$1.00 – $4.99',     check: r => r >= 1.00 && r <= 4.99, count: 0 },
     { label: '$5.00 – $9.99',     check: r => r >= 5.00 && r <= 9.99, count: 0 },
     { label: '$10.00 – $19.99',   check: r => r >= 10.00 && r <= 19.99, count: 0 },
-    { label: '$20.00+',           check: r => r >= 20.00, count: 0 },
+    { label: '$20.00 – $49.99',   check: r => r >= 20.00 && r <= 49.99, count: 0 },
+    { label: '$50.00+',           check: r => r >= 50.00, count: 0 },
   ];
   processed.forEach(({ rounded, qty }) => {
     buckets.forEach(b => { if (b.check(rounded)) b.count += qty; });
   });
   const maxCount = Math.max(...buckets.map(b => b.count), 1);
 
-  const preview = processed.slice(0, 10);
   const hasLive = fetchDone;
 
-  // Basis label helper
-  function basisLabel(p) {
-    if (!hasLive || p.live === null) return '';
-    if (basisMode === 'purchase') return '<span class="badge-purchase">purchase</span>';
-    if (basisMode === 'live') return '<span class="badge-live">live</span>';
-    return p.live !== null && p.live >= p.purchase
-      ? '<span class="badge-live">live</span>'
-      : '<span class="badge-purchase">purchase</span>';
-  }
+  // Redrawing replaces the filter fields and table, so keep focus and scroll
+  const active = document.activeElement;
+  const focus  = active?.id?.startsWith('filter-')
+    ? { id: active.id, pos: active.type === 'text' ? active.selectionStart : null } : null;
+  const scrollTop = document.querySelector('.table-scroll')?.scrollTop || 0;
 
   const container = document.getElementById('results');
   container.innerHTML = `
@@ -475,16 +632,6 @@ function renderResults() {
         </div>
       ` : '<span style="font-size:.8rem;color:var(--muted)">Fetch live Scryfall prices to compare against purchase prices</span>'}
     </div>
-
-    <div class="pull-helpers">
-      <span style="font-size:.8rem;color:var(--subtle);font-weight:500">Quick Pull:</span>
-      <button class="pull-helper-btn" onclick="pullAllMythics()">All Mythics</button>
-      <span style="font-size:.8rem;color:var(--muted)">All above $</span>
-      <input type="number" id="pull-threshold" class="pull-helper-input" value="10" min="0" step="1" />
-      <button class="pull-helper-btn" onclick="pullAllAbove()">Pull</button>
-      <button class="pull-helper-btn" onclick="clearPulls()" style="margin-left:auto;color:var(--red);border-color:var(--red)">✕ Clear Pulls</button>
-    </div>
-    <div id="pull-summary" class="pull-summary" style="display:none"></div>
 
     ${isFetching ? `
       <div class="progress-wrap" id="progress-wrap">
@@ -511,54 +658,37 @@ function renderResults() {
       `).join('')}
     </div>
 
-    <div class="preview-card">
-      <h3>Preview (first 10 rows)</h3>
-      <table>
-        <thead><tr>
-          <th>Card Name</th>
-          <th>Condition</th>
-          <th style="text-align:right">Qty</th>
-          <th style="text-align:right">Purchase</th>
-          ${hasLive ? '<th style="text-align:right">Live</th><th style="text-align:right">Basis</th>' : ''}
-          <th style="text-align:right">→ Rounded</th>
-        </tr></thead>
-        <tbody>
-          ${preview.map(p => `<tr>
-            <td>${p.name}</td>
-            <td>${p.condition}</td>
-            <td class="price-col">${p.qty}</td>
-            <td class="price-col price-dim">${fmt(p.purchase)}</td>
-            ${hasLive ? `
-              <td class="price-col price-live">${p.live !== null ? fmt(p.live) : '<span class="no-live">—</span>'}</td>
-              <td class="price-col">${fmt(p.basis)} ${basisLabel(p)}</td>
-            ` : ''}
-            <td class="price-col price-rounded">${fmt(p.rounded)}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
-
-    <button class="view-all-link" onclick="toggleFullTable()">
-      ${fullTableVisible ? '▲ Collapse full import' : `▼ View all ${processed.length} rows`}
-    </button>
-
-    <div id="full-table"></div>
+    ${cardsSection(processed)}
 
     ${(() => {
       const noSku = processed.filter(p => !p.tcgRow['TCGplayer Id']);
       return noSku.length
         ? `<p style="font-size:.8rem;color:var(--muted);margin:.5rem 0 0">
              ⚠ ${noSku.length} card${noSku.length > 1 ? 's' : ''} excluded from download (no TCGplayer ID found):
-             ${noSku.map(p => p.name).join(', ')}
+             ${noSku.map(p => esc(p.name)).join(', ')}
            </p>`
         : '';
     })()}
+    <div class="noprice-warning hidden"></div>
     <button class="download-btn" onclick="downloadCSV()">⬇ Download Rounded CSV (Sell List)</button>
     <button class="download-pull-btn" id="pull-list-btn" onclick="downloadPullList()" disabled>⬇ Download Pull List (.txt)</button>
+    <div class="tool-row" style="margin-top:.6rem;justify-content:center">
+      <label for="pull-sort">Pull list order</label>
+      <select id="pull-sort" class="field" onchange="pullSort = this.value">
+        ${options([['name', 'Card name'], ['set', 'Set, then collector number'], ['value', 'Highest value first'], ['file', 'Same as CSV']], pullSort)}
+      </select>
+      <button class="tool-btn" id="pull-copy-btn" onclick="copyPullList()" disabled>Copy pull list</button>
+    </div>
     <button class="reset-btn" onclick="resetTool()">Upload a different file</button>
   `;
 
-  if (fullTableVisible) renderFullTable(processed);
+  renderCardTable(processed);
+  document.querySelector('.table-scroll').scrollTop = scrollTop;
+  if (focus) {
+    const el = document.getElementById(focus.id);
+    el?.focus();
+    if (focus.pos !== null) el?.setSelectionRange(focus.pos, focus.pos);
+  }
   updatePullSummary();
 }
 
@@ -653,37 +783,92 @@ async function fetchSkuIds() {
   }
 }
 
-// ── Full table ─────────────────────────────────────────────────────────────
-function toggleFullTable() {
-  fullTableVisible = !fullTableVisible;
-  const floor = getFloor();
-  if (!floor) return;
-  const processed = buildProcessed(floor);
-  // re-render just the button text without full re-render
-  const btn = document.querySelector('.view-all-link');
-  if (btn) btn.textContent = fullTableVisible
-    ? '▲ Collapse full import'
-    : `▼ View all ${processed.length} rows`;
-  if (fullTableVisible) renderFullTable(processed);
-  else document.getElementById('full-table').innerHTML = '';
+// ── Card table & filters ───────────────────────────────────────────────────
+function options(pairs, selected) {
+  return pairs.map(([v, label]) => `<option value="${esc(v)}"${v === selected ? ' selected' : ''}>${esc(label)}</option>`).join('');
 }
 
-function sortFullTable(col) {
+function cardsSection(processed) {
+  const sets = [...new Map(processed.map(p => [p.setCode, p.setName || p.setCode])).entries()]
+    .filter(([code]) => code).sort((a, b) => a[1].localeCompare(b[1]));
+  const rarities = [['mythic', 'Mythic'], ['rare', 'Rare'], ['uncommon', 'Uncommon'], ['common', 'Common']];
+  return `
+    <div class="cards-card">
+      <h3>Cards</h3>
+      <div class="noprice-warning hidden"></div>
+      <div class="tool-row">
+        <input type="text" id="filter-search" class="field" placeholder="Search card name…" aria-label="Search card name" value="${esc(filters.search)}" oninput="setFilter('search', this.value)" />
+        <select id="filter-set" class="field" aria-label="Set" onchange="setFilter('set', this.value)">${options([['', 'All sets'], ...sets], filters.set)}</select>
+        <select id="filter-foil" class="field" aria-label="Finish" onchange="setFilter('foil', this.value)">${options([['', 'Foil + nonfoil'], ['foil', 'Foil only'], ['normal', 'Nonfoil only']], filters.foil)}</select>
+        <select id="filter-status" class="field" aria-label="Pull status" onchange="setFilter('status', this.value)">${options([['', 'Pulled + unpulled'], ['pulled', 'Pulled only'], ['unpulled', 'Not pulled'], ['noprice', 'No price']], filters.status)}</select>
+      </div>
+      <div class="tool-row">
+        ${rarities.map(([r, label]) => `<button class="tool-btn${filters.rarities.includes(r) ? ' active' : ''}" aria-pressed="${filters.rarities.includes(r)}" onclick="toggleRarity('${r}', this)">${label}</button>`).join('')}
+        <span style="margin-left:.5rem" title="Compared with the price before rounding">Value before rounding $</span>
+        <input type="text" inputmode="decimal" id="filter-min" class="field money" placeholder="min" aria-label="Minimum value" value="${esc(filters.min)}" oninput="setFilter('min', this.value)" />
+        to
+        <input type="text" inputmode="decimal" id="filter-max" class="field money" placeholder="max" aria-label="Maximum value" value="${esc(filters.max)}" oninput="setFilter('max', this.value)" />
+        <button class="tool-btn" onclick="filters = emptyFilters(); renderResults()">Reset filters</button>
+      </div>
+      <div class="tool-row">
+        <button class="tool-btn primary" id="pull-matching" onclick="pullMatching()"></button>
+        <select class="field" aria-label="Copies to pull from each row" onchange="pullCopies = this.value">${options([['all', 'all copies'], ['1', '1 copy per row'], ['4', 'up to 4 per row']], pullCopies)}</select>
+        <button class="tool-btn" id="unpull-matching" onclick="unpullMatching()">Unpull matching</button>
+        <button class="tool-btn" id="undo-pulls" onclick="undoBulk()" style="margin-left:auto">↶ Undo</button>
+        <button class="tool-btn danger" onclick="bulkPull(() => ({}))">✕ Clear all pulls</button>
+      </div>
+      <div id="pull-summary" class="pull-summary" style="display:none"></div>
+      <div id="card-table" class="table-scroll"></div>
+    </div>`;
+}
+
+function matchesFilters(p) {
+  const f = filters, pulled = pulledQtys[p.rowIndex] || 0;
+  const min = parseFloat(f.min), max = parseFloat(f.max);
+  return (!f.search || p.name.toLowerCase().includes(f.search.trim().toLowerCase()))
+    && (!f.rarities.length || f.rarities.includes(p.rarity))
+    && (!f.foil || p.foil === (f.foil === 'foil'))
+    && (!f.set || p.setCode === f.set)
+    && (isNaN(min) || p.basis >= min)
+    && (isNaN(max) || p.basis <= max)
+    && (f.status === 'noprice' ? p.noPrice : !f.status || (pulled > 0) === (f.status === 'pulled'));
+}
+function setFilter(key, value) {
+  filters[key] = value;
+  refreshTable();
+}
+function toggleRarity(r, btn) {
+  const on = !filters.rarities.includes(r);
+  filters.rarities = on ? [...filters.rarities, r] : filters.rarities.filter(x => x !== r);
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', on);
+  refreshTable();
+}
+function refreshTable() {
+  const floor = getFloor();
+  if (floor && currentRows) renderCardTable(buildProcessed(floor));
+}
+
+function sortTable(col) {
   if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
   else { sortCol = col; sortDir = (col === 'rarity' || col === 'pull') ? 'desc' : 'asc'; }
-  const floor = getFloor();
-  if (!floor) return;
-  renderFullTable(buildProcessed(floor));
+  refreshTable();
 }
 
-function renderFullTable(processed) {
+function compareSet(a, b) {
+  return a.setName.localeCompare(b.setName)
+    || a.collectorNumber.localeCompare(b.collectorNumber, undefined, { numeric: true });
+}
+
+function renderCardTable(processed) {
   const hasLive = fetchDone;
+  hideArt();
 
   const RARITY_WEIGHT = { mythic: 4, rare: 3, uncommon: 2, common: 1 };
-  const sorted = [...processed].sort((a, b) => {
+  const sorted = processed.filter(matchesFilters).sort((a, b) => {
+    if (sortCol === 'set') return sortDir === 'asc' ? compareSet(a, b) : compareSet(b, a);
     let av, bv;
-    if (sortCol === 'name')          { av = a.name.toLowerCase();       bv = b.name.toLowerCase(); }
-    else if (sortCol === 'qty')      { av = a.qty;                      bv = b.qty; }
+    if (sortCol === 'qty')           { av = a.qty;                      bv = b.qty; }
     else if (sortCol === 'purchase') { av = a.purchase;                 bv = b.purchase; }
     else if (sortCol === 'live')     { av = a.live ?? -1;               bv = b.live ?? -1; }
     else if (sortCol === 'rounded')  { av = a.rounded;                  bv = b.rounded; }
@@ -698,7 +883,7 @@ function renderFullTable(processed) {
   function th(col, label, align = 'right') {
     const active = sortCol === col;
     const icon = active ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '';
-    return `<th class="sortable${active?' sort-active':''}" style="text-align:${align}" onclick="sortFullTable('${col}')">${label}<span class="sort-icon">${icon}</span></th>`;
+    return `<th class="sortable${active?' sort-active':''}" style="text-align:${align}" onclick="sortTable('${col}')">${label}<span class="sort-icon">${icon}</span></th>`;
   }
 
   function conditionAbbr(c) {
@@ -721,47 +906,101 @@ function renderFullTable(processed) {
       : ' <span class="badge-purchase">P</span>';
   }
 
-  const el = document.getElementById('full-table');
+  const el = document.getElementById('card-table');
   if (!el) return;
+  document.getElementById('pull-matching').textContent =
+    sorted.length === processed.length ? `Pull all ${sorted.length} rows` : `Pull ${sorted.length} matching of ${processed.length} rows`;
+  document.getElementById('pull-matching').disabled = !sorted.length;
+  document.getElementById('unpull-matching').disabled = !sorted.length;
   el.innerHTML = `
-    <div class="full-table-card">
-      <h3>
-        <span>All ${sorted.length} rows</span>
-        <button class="collapse-btn" onclick="toggleFullTable()">Collapse ▲</button>
-      </h3>
       <table>
         <thead><tr>
           ${th('name', 'Card Name', 'left')}
           ${th('rarity', 'Rarity', 'center')}
-          <th style="text-align:center">#</th>
-          <th style="text-align:left">Condition</th>
+          ${th('set', 'Set / #', 'left')}
+          <th style="text-align:left">Cond.</th>
           ${th('qty', 'Qty')}
           ${th('purchase', 'Purchase')}
           ${hasLive ? th('live', 'Live') : ''}
           ${hasLive ? th('rounded', 'Basis → Rounded') : th('rounded', '→ Rounded')}
-          ${th('pull', 'Pull', 'center')}
+          ${th('pull', 'Pull')}
         </tr></thead>
         <tbody>
           ${sorted.map(p => {
             const pulled = pulledQtys[p.rowIndex] || 0;
-            const fullyPulled = pulled >= p.qty && p.qty > 0;
-            return `<tr data-row-index="${p.rowIndex}"${fullyPulled ? ' class="row-pulled"' : ''}>
-              <td>${p.name}</td>
+            return `<tr data-row-index="${p.rowIndex}" class="${pulled >= p.qty ? 'row-pulled' : ''}${p.noPrice ? ' row-noprice' : ''}">
+              <td><span class="card-name" data-art="${esc(p.scryfallId)}"${p.foil ? ' data-foil' : ''}>${esc(p.name)}</span></td>
               <td style="text-align:center">${rarityBadge(p.rarity)}</td>
-              <td style="text-align:center;color:var(--muted);font-size:.8rem">${p.collectorNumber || '—'}</td>
-              <td>${conditionAbbr(p.condition)}</td>
+              <td style="color:var(--subtle);font-size:.8rem;white-space:nowrap" title="${esc(p.setName)}">${esc(p.setCode)} ${esc(p.collectorNumber || '—')}</td>
+              <td style="white-space:nowrap">${esc(conditionAbbr(p.condition))}</td>
               <td class="price-col">${p.qty}</td>
               <td class="price-col price-dim">${fmt(p.purchase)}</td>
               ${hasLive ? `<td class="price-col price-live">${p.live !== null ? fmt(p.live) : '<span class="no-live">—</span>'}</td>` : ''}
-              <td class="price-col price-rounded">${hasLive ? fmt(p.basis) + basisLabel(p) + ' → ' : ''}${fmt(p.rounded)}</td>
-              <td style="text-align:center"><input type="number" class="pull-input" min="0" max="${p.qty}" value="${pulled}" oninput="setPullQty(${p.rowIndex}, this.value, ${p.qty})" /></td>
+              <td class="price-col price-rounded" style="white-space:nowrap">${p.noPrice ? '<span class="badge-noprice">NO PRICE</span> → ' : hasLive ? fmt(p.basis) + basisLabel(p) + ' → ' : ''}${fmt(p.rounded)}</td>
+              <td><div class="pull-cell">
+                ${p.qty > 1 ? `<button class="tool-btn" onclick="setPullQty(${p.rowIndex}, ${p.qty}, ${p.qty})">All</button>` : ''}
+                <button class="tool-btn" aria-label="Pull one fewer" onclick="stepPull(${p.rowIndex}, -1, ${p.qty})">−</button>
+                <input type="number" class="field pull-input" aria-label="Copies to pull" min="0" max="${p.qty}" value="${pulled}" onchange="setPullQty(${p.rowIndex}, this.value, ${p.qty})" />
+                <button class="tool-btn" aria-label="Pull one more" onclick="stepPull(${p.rowIndex}, 1, ${p.qty})">+</button>
+              </div></td>
             </tr>`;
-          }).join('')}
+          }).join('') || '<tr><td colspan="9" class="empty-row">No cards match these filters</td></tr>'}
         </tbody>
       </table>
-    </div>
   `;
 }
+
+// ── Card art preview ───────────────────────────────────────────────────────
+let artTimer = null;
+function showArt(id, foil, x, y) {
+  const box = document.getElementById('art-preview');
+  box.textContent = 'Loading…';
+  box.classList.remove('foil');
+  const img = new Image();
+  img.alt = '';
+  img.onload  = () => {
+    if (box.dataset.key !== key) return;
+    box.replaceChildren(img);
+    box.classList.toggle('foil', foil);
+  };
+  img.onerror = () => { if (box.dataset.key === key) box.textContent = 'No image available'; };
+  const key = box.dataset.key = id + (foil ? ':foil' : '');
+  // Scryfall's image CDN path comes straight from the card ID, so no API call is needed
+  img.src = `https://cards.scryfall.io/normal/front/${id[0]}/${id[1]}/${id}.jpg`;
+  box.classList.remove('hidden');
+  moveArt(x, y);
+}
+function moveArt(x, y) {
+  const box = document.getElementById('art-preview');
+  const { offsetWidth: w, offsetHeight: h } = box;
+  const left = x + 24 + w > innerWidth ? x - 24 - w : x + 24;
+  box.style.left = Math.max(8, left) + 'px';
+  box.style.top  = Math.max(8, Math.min(y - h / 3, innerHeight - h - 8)) + 'px';
+}
+function hideArt() {
+  clearTimeout(artTimer);
+  const box = document.getElementById('art-preview');
+  box.dataset.key = '';
+  box.classList.add('hidden');
+}
+let artMouse = { x: 0, y: 0 };
+document.addEventListener('mouseover', e => {
+  const card = e.target.closest?.('[data-art]');
+  const id = card?.dataset.art;
+  if (!id) return;
+  const foil = 'foil' in card.dataset;
+  artMouse = { x: e.clientX, y: e.clientY };
+  clearTimeout(artTimer);
+  // Short delay so sweeping across the list doesn't load every image
+  artTimer = setTimeout(() => showArt(id, foil, artMouse.x, artMouse.y), 120);
+});
+document.addEventListener('mousemove', e => {
+  if (!e.target.closest?.('[data-art]')) return;
+  artMouse = { x: e.clientX, y: e.clientY };
+  moveArt(e.clientX, e.clientY);
+});
+document.addEventListener('mouseout', e => { if (e.target.closest?.('[data-art]')) hideArt(); });
+document.addEventListener('scroll', hideArt, true);
 
 // ── Download ───────────────────────────────────────────────────────────────
 function downloadCSV() {
@@ -791,40 +1030,71 @@ function downloadCSV() {
 function setPullQty(rowIndex, value, maxQty) {
   const v = Math.min(Math.max(0, parseInt(value) || 0), maxQty);
   pulledQtys[rowIndex] = v;
+  undoPulls = null; // a later undo must not discard this edit
   const row = document.querySelector(`tr[data-row-index="${rowIndex}"]`);
   if (row) {
-    if (v >= maxQty && maxQty > 0) row.classList.add('row-pulled');
-    else row.classList.remove('row-pulled');
+    row.classList.toggle('row-pulled', v >= maxQty);
+    row.querySelector('.pull-input').value = v;
   }
   updatePullSummary();
 }
-
-function pullAllMythics() {
-  const floor = getFloor();
-  if (!floor) return;
-  buildProcessed(floor).forEach(p => {
-    if (p.rarity === 'mythic') pulledQtys[p.rowIndex] = p.qty;
-  });
-  if (fullTableVisible) renderFullTable(buildProcessed(floor));
-  updatePullSummary();
+function stepPull(rowIndex, delta, maxQty) {
+  setPullQty(rowIndex, (pulledQtys[rowIndex] || 0) + delta, maxQty);
 }
 
-function pullAllAbove() {
-  const threshold = parseFloat(document.getElementById('pull-threshold').value);
-  if (isNaN(threshold)) return;
+// Bulk actions work on the rows matching the current filters and can be undone once
+function bulkPull(change, match = matchesFilters) {
   const floor = getFloor();
-  if (!floor) return;
-  buildProcessed(floor).forEach(p => {
-    if (p.rounded > threshold) pulledQtys[p.rowIndex] = p.qty;
-  });
-  if (fullTableVisible) renderFullTable(buildProcessed(floor));
+  if (!floor || !currentRows) return;
+  undoPulls  = pulledQtys;
+  pulledQtys = change(buildProcessed(floor).filter(match));
+  refreshTable();
   updatePullSummary();
 }
+function pullMatching() {
+  bulkPull(rows => {
+    const next = { ...pulledQtys };
+    rows.forEach(p => {
+      const want = pullCopies === 'all' ? p.qty : Math.min(p.qty, Number(pullCopies));
+      next[p.rowIndex] = Math.max(next[p.rowIndex] || 0, want);
+    });
+    return next;
+  });
+}
+function unpullMatching() {
+  bulkPull(rows => {
+    const next = { ...pulledQtys };
+    rows.forEach(p => delete next[p.rowIndex]);
+    return next;
+  });
+}
+// ── Cards with no price ────────────────────────────────────────────────────
+function updateNoPriceWarning(processed, floor) {
+  // Only cards that would really go out in the sell CSV
+  const n = processed.filter(p => p.noPrice && p.tcgRow['TCGplayer Id'])
+    .reduce((sum, p) => sum + p.qty - (pulledQtys[p.rowIndex] || 0), 0);
+  document.querySelectorAll('.noprice-warning').forEach(el => {
+    el.classList.toggle('hidden', n === 0);
+    el.innerHTML = n === 0 ? '' : `
+      <span>⚠ <strong>${n} card${n > 1 ? 's have' : ' has'} no price</strong> and will be listed at ${fmt(floor)}.${fetchDone ? '' : ' Fetching live prices may fill this in.'}</span>
+      <button class="tool-btn" onclick="showNoPrice()">Show</button>
+      <button class="tool-btn" onclick="pullNoPrice()">Pull from sale</button>`;
+  });
+}
+function showNoPrice() {
+  filters = { ...emptyFilters(), status: 'noprice' };
+  renderResults();
+  document.querySelector('.cards-card').scrollIntoView({ block: 'start' });
+}
+function pullNoPrice() {
+  bulkPull(rows => ({ ...pulledQtys, ...Object.fromEntries(rows.map(p => [p.rowIndex, p.qty])) }), p => p.noPrice);
+}
 
-function clearPulls() {
-  pulledQtys = {};
-  const floor = getFloor();
-  if (floor && fullTableVisible) renderFullTable(buildProcessed(floor));
+function undoBulk() {
+  if (!undoPulls) return;
+  pulledQtys = undoPulls;
+  undoPulls  = null;
+  refreshTable();
   updatePullSummary();
 }
 
@@ -836,29 +1106,38 @@ function updatePullSummary() {
   if (!floor || !currentRows) return;
 
   const processed = buildProcessed(floor);
-  let pullCards = 0, pullUnique = 0, sellCards = 0;
+  updateNoPriceWarning(processed, floor);
+  let pullCards = 0, pullUnique = 0, sellCards = 0, pullValue = 0, sellValue = 0;
   processed.forEach(p => {
     const pulled = pulledQtys[p.rowIndex] || 0;
-    if (pulled > 0) { pullCards += pulled; pullUnique++; }
-    sellCards += Math.max(0, p.qty - pulled);
+    if (pulled > 0) { pullCards += pulled; pullUnique++; pullValue += pulled * p.rounded; }
+    sellCards += p.qty - pulled;
+    sellValue += (p.qty - pulled) * p.rounded;
   });
 
+  const copyBtn = document.getElementById('pull-copy-btn');
+  document.getElementById('undo-pulls').disabled = !undoPulls;
+  if (copyBtn) copyBtn.disabled = pullCards === 0;
   if (pullCards === 0) {
     el.style.display = 'none';
     if (pullBtn) pullBtn.disabled = true;
     return;
   }
   el.style.display = '';
-  el.textContent = `Pulling ${pullCards} card${pullCards !== 1 ? 's' : ''} (${pullUnique} unique) \u2014 ${sellCards} remaining for sale`;
+  el.textContent = `Pulling ${pullCards} card${pullCards !== 1 ? 's' : ''} (${pullUnique} row${pullUnique !== 1 ? 's' : ''}, ${fmt(pullValue)}) \u2014 ${sellCards} remaining for sale (${fmt(sellValue)})`;
   if (pullBtn) pullBtn.disabled = false;
 }
 
-function downloadPullList() {
-  const d = window._processedForDownload;
-  if (!d) return;
-  const pulledCards = d.processed
+function pullListText() {
+  const order = {
+    name:  (a, b) => a.name.localeCompare(b.name),
+    set:   compareSet,
+    value: (a, b) => b.basis - a.basis,
+    file:  (a, b) => a.rowIndex - b.rowIndex,
+  }[pullSort];
+  const pulledCards = window._processedForDownload.processed
     .filter(p => (pulledQtys[p.rowIndex] || 0) > 0)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(order);
 
   const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const lines = [`Pull List \u2014 ${date}`, ''];
@@ -867,7 +1146,22 @@ function downloadPullList() {
     lines.push(`${qty}x ${p.name} (${p.setName}, ${p.setCode}/${p.collectorNumber}, ${p.condition})`);
   });
 
-  const text    = lines.join('\n');
+  return lines.join('\n');
+}
+
+async function copyPullList() {
+  const btn = document.getElementById('pull-copy-btn');
+  try {
+    await navigator.clipboard.writeText(pullListText());
+    btn.textContent = 'Copied ✓';
+  } catch (_) { btn.textContent = 'Copy failed'; }
+  setTimeout(() => { btn.textContent = 'Copy pull list'; }, 1500);
+}
+
+function downloadPullList() {
+  const d = window._processedForDownload;
+  if (!d) return;
+  const text    = pullListText();
   const outName = d.filename.replace(/\.csv$/i, '') + '_pull_list.txt';
   const blob    = new Blob([text], { type: 'text/plain;charset=utf-8;' });
   const url     = URL.createObjectURL(blob);
@@ -886,12 +1180,17 @@ function showError(msg) {
 function resetTool() {
   currentRows = null; currentFile = null;
   livePrices = {}; tcgplayerSkus = {}; pulledQtys = {}; fetchDone = false; isFetching = false; basisMode = 'higher';
-  fullTableVisible = false; sortCol = 'name'; sortDir = 'asc';
+  undoPulls = null; filters = emptyFilters(); sortCol = 'name'; sortDir = 'asc';
   document.getElementById('results').innerHTML = '';
   document.getElementById('file-input').value = '';
   window._processedForDownload = null;
   showError('');
 }
+
+// ── Init ───────────────────────────────────────────────────────────────────
+const savedFloor = loadSetting('floor');
+if (typeof savedFloor === 'number' && savedFloor > 0) document.getElementById('floor-input').value = savedFloor.toFixed(2);
+renderTiers();
 </script>
 </body>
 </html>
