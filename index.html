@@ -137,12 +137,12 @@
     .table-scroll tr.row-noprice td:first-child { box-shadow: inset 3px 0 0 var(--red); }
     .badge-noprice { font-size: .7rem; font-weight: 700; color: #fff; background: #dc2626; border-radius: 3px; padding: 1px 5px; }
     .row-noprice .price-rounded { color: #fca5a5; }
-    .noprice-warning {
+    .noprice-warning, .sku-warning {
       display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .75rem 0; padding: .7rem 1rem;
       background: #3f1215; border: 1px solid var(--red); border-radius: 8px; color: #fca5a5; font-size: .85rem;
     }
-    .noprice-warning span { flex: 1; min-width: 220px; }
-    .noprice-warning .tool-btn { color: #fff; border-color: var(--red); }
+    .noprice-warning span, .sku-warning span { flex: 1; min-width: 220px; }
+    .noprice-warning .tool-btn, .sku-warning .tool-btn { color: #fff; border-color: var(--red); }
     .empty-row { text-align: center; color: var(--muted); padding: 2rem; }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: var(--text); }
@@ -157,7 +157,8 @@
       font-size: 1rem; font-weight: 600; cursor: pointer; transition: opacity .2s;
       text-align: center;
     }
-    .download-btn:hover { opacity: .9; }
+    .download-btn:hover:not(:disabled) { opacity: .9; }
+    .download-btn:disabled { opacity: .4; cursor: default; }
 
     /* Reset */
     .reset-btn {
@@ -317,6 +318,9 @@ let currentRows   = null;   // raw ManaBox rows
 let currentFile   = null;   // filename
 let livePrices    = {};     // { scryfallId: { usd, usd_foil, tcgplayer_id } }
 let tcgplayerSkus = {};     // { "scryfallId:foil"|"scryfallId:normal": skuId }
+let skuStatus     = 'idle'; // 'idle' | 'loading' | 'done' | 'failed' | 'empty'
+let skuError      = '';     // why the last lookup failed
+let skuRequest    = 0;      // newest lookup; older ones are ignored when they finish
 let fetchDone     = false;
 let basisMode     = 'higher'; // 'purchase' | 'live' | 'higher'
 let isFetching    = false;
@@ -505,6 +509,7 @@ function processCSV(file) {
         currentFile   = file.name;
         livePrices    = {};
         tcgplayerSkus = {};
+        skuStatus     = 'idle';
         pulledQtys    = {};
         undoPulls     = null;
         filters       = emptyFilters();
@@ -660,17 +665,9 @@ function renderResults() {
 
     ${cardsSection(processed)}
 
-    ${(() => {
-      const noSku = processed.filter(p => !p.tcgRow['TCGplayer Id']);
-      return noSku.length
-        ? `<p style="font-size:.8rem;color:var(--muted);margin:.5rem 0 0">
-             ⚠ ${noSku.length} card${noSku.length > 1 ? 's' : ''} excluded from download (no TCGplayer ID found):
-             ${noSku.map(p => esc(p.name)).join(', ')}
-           </p>`
-        : '';
-    })()}
+    ${skuNotice(processed)}
     <div class="noprice-warning hidden"></div>
-    <button class="download-btn" onclick="downloadCSV()">⬇ Download Rounded CSV (Sell List)</button>
+    <button class="download-btn" onclick="downloadCSV()" ${processed.some(p => p.tcgRow['TCGplayer Id']) ? '' : 'disabled'}>⬇ Download Rounded CSV (Sell List)</button>
     <button class="download-pull-btn" id="pull-list-btn" onclick="downloadPullList()" disabled>⬇ Download Pull List (.txt)</button>
     <div class="tool-row" style="margin-top:.6rem;justify-content:center">
       <label for="pull-sort">Pull list order</label>
@@ -748,39 +745,83 @@ async function fetchLivePrices() {
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 // ── TCGPlayer SKU lookup (via Cloudflare D1) ──────────────────────────────
+const SKU_RETRY_DELAYS = [1000, 3000]; // waits before the 2nd and 3rd tries
+
+async function requestSkus(cards) {
+  const res = await fetch('/api/skus', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ cards }),
+    signal:  AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const { skus } = await res.json();
+  if (!skus) throw new Error('unexpected reply');
+  return skus;
+}
+
 async function fetchSkuIds() {
+  const request = ++skuRequest;
+  const cards = (currentRows || []).map(row => ({
+    scryfallId:      row['Scryfall ID'] || '',
+    foil:            row['Foil'] === 'foil',
+    condition:       row['Condition'] || 'near_mint',
+    setCode:         row['Set code'] || '',
+    collectorNumber: row['Collector number'] || '',
+  })).filter(c => c.scryfallId);
+
+  if (!cards.length) { skuStatus = 'done'; renderResults(); return; }
+
+  // IDs from an earlier lookup of this file stay valid, so keep showing them
+  const hadSkus = Object.keys(tcgplayerSkus).length > 0;
+  if (!hadSkus) { skuStatus = 'loading'; renderResults(); }
+
   const label = document.getElementById('progress-label');
   const bar   = document.getElementById('progress-bar');
-  if (label) label.textContent = 'Looking up TCGPlayer SKU IDs…';
+  if (label) label.textContent = 'Looking up TCGplayer IDs…';
   if (bar)   bar.style.width   = '99%';
 
-  try {
-    const cards = (currentRows || []).map(row => ({
-      scryfallId:      row['Scryfall ID'] || '',
-      foil:            row['Foil'] === 'foil',
-      condition:       row['Condition'] || 'near_mint',
-      setCode:         row['Set code'] || '',
-      collectorNumber: row['Collector number'] || '',
-    })).filter(c => c.scryfallId);
-
-    if (!cards.length) return;
-
-    const res = await fetch('/api/skus', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ cards }),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const { skus } = await res.json();
-    tcgplayerSkus = skus || {};
-
-    const found = Object.keys(tcgplayerSkus).length;
-    if (label) label.textContent = `TCGPlayer IDs matched: ${found} of ${currentRows.length} rows`;
-    renderResults(); // refresh download data now that SKUs are populated
-  } catch (err) {
-    if (label) label.textContent = `⚠ TCGPlayer ID lookup failed (${err.message}) — IDs will be blank`;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const skus = await requestSkus(cards);
+      if (request !== skuRequest) return;
+      if (Object.keys(skus).length) { tcgplayerSkus = skus; skuStatus = 'done'; }
+      else if (!hadSkus) skuStatus = 'empty';
+      break;
+    } catch (err) {
+      if (request !== skuRequest) return;
+      if (attempt < SKU_RETRY_DELAYS.length) {
+        await sleep(SKU_RETRY_DELAYS[attempt]);
+        if (request !== skuRequest) return;
+        continue;
+      }
+      if (!hadSkus) { skuStatus = 'failed'; skuError = err.message; }
+      break;
+    }
   }
+  renderResults();
+}
+
+// Red warning when the lookup as a whole went wrong, rather than a few cards missing
+function skuWarning() {
+  const text = {
+    failed: `<strong>TCGplayer lookup failed</strong> (${esc(skuError)}). Your cards are fine, but the sell CSV needs their IDs.`,
+    empty:  `<strong>No TCGplayer IDs came back for any card.</strong> The ID database may be updating. Try again in a few minutes.`,
+  }[skuStatus];
+  return text ? `<div class="sku-warning"><span>⚠ ${text}</span>
+      <button class="tool-btn" onclick="fetchSkuIds()">Retry</button></div>` : '';
+}
+
+function skuNotice(processed) {
+  const note = text => `<p style="font-size:.8rem;color:var(--muted);margin:.5rem 0 0">${text}</p>`;
+  if (skuStatus === 'idle' || skuStatus === 'loading') return note('Looking up TCGplayer IDs…');
+  if (skuStatus !== 'done') return skuWarning();
+
+  const noSku = processed.filter(p => !p.tcgRow['TCGplayer Id']);
+  return noSku.length
+    ? note(`⚠ ${noSku.length} card${noSku.length > 1 ? 's' : ''} excluded from download (no TCGplayer ID found):
+        ${noSku.map(p => esc(p.name)).join(', ')}`)
+    : '';
 }
 
 // ── Card table & filters ───────────────────────────────────────────────────
@@ -795,6 +836,7 @@ function cardsSection(processed) {
   return `
     <div class="cards-card">
       <h3>Cards</h3>
+      ${skuWarning()}
       <div class="noprice-warning hidden"></div>
       <div class="tool-row">
         <input type="text" id="filter-search" class="field" placeholder="Search card name…" aria-label="Search card name" value="${esc(filters.search)}" oninput="setFilter('search', this.value)" />
@@ -1179,7 +1221,7 @@ function showError(msg) {
 
 function resetTool() {
   currentRows = null; currentFile = null;
-  livePrices = {}; tcgplayerSkus = {}; pulledQtys = {}; fetchDone = false; isFetching = false; basisMode = 'higher';
+  livePrices = {}; tcgplayerSkus = {}; skuStatus = 'idle'; skuRequest++; pulledQtys = {}; fetchDone = false; isFetching = false; basisMode = 'higher';
   undoPulls = null; filters = emptyFilters(); sortCol = 'name'; sortDir = 'asc';
   document.getElementById('results').innerHTML = '';
   document.getElementById('file-input').value = '';
